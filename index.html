@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F6B52" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>QuranForMe — Daily Quran Habit</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="28" height="28" />
+        <span class="brand-name">QuranForMe</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="streak-pill" id="header-streak" title="Current Streak">
+          <span aria-hidden="true">🔥</span>
+          <span id="header-streak-count">0</span>
+          <span id="header-freeze-icon" class="hidden" title="Streak protected by weekly freeze">❄️</span>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="main-content" id="main-content">
+      <!-- VIEW: HOME -->
+      <section class="view active" id="view-home" aria-label="Home">
+        <div class="greeting-block">
+          <p class="greeting-sub" id="greeting-date">Assalamu Alaikum</p>
+          <h1 class="greeting-title" id="greeting-name">Ready for today's verses?</h1>
+        </div>
+
+        <!-- Smart Goal Nudge Banner (shown on 7+ day streak) -->
+        <div class="card nudge-card hidden" id="goal-nudge-card">
+          <div class="nudge-text">
+            <strong id="nudge-title">7-day streak! Ready to level up?</strong>
+            <p class="muted-note" id="nudge-desc">Raise your daily goal slightly to keep growing.</p>
+          </div>
+          <div class="nudge-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-accept-nudge">Accept</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-nudge">Later</button>
+          </div>
+        </div>
+
+        <!-- Daily Goal Card -->
+        <div class="card hero-card">
+          <div class="ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="ring-track" cx="70" cy="70" r="58" />
+              <circle class="ring-fill" id="goal-ring-fill" cx="70" cy="70" r="58" />
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value" id="today-count">0</span>
+              <span class="ring-label" id="today-goal-label">of 10 ayahs</span>
+            </div>
+          </div>
+
+          <div class="hero-info">
+            <p class="hero-status" id="hero-status">Start your daily habit</p>
+            <p class="hero-resume" id="hero-resume">Surah Al-Fatihah • Ayah 1</p>
+            <button type="button" class="btn btn-primary btn-block" id="btn-start-session">
+              Start Today's Session
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Metrics -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Current Streak</span>
+            <strong class="metric-value" id="home-streak">0 days</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Hasanat Earned</span>
+            <strong class="metric-value accent-gold" id="home-hasanat">0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Today's Time</span>
+            <strong class="metric-value" id="home-today-time">0m</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Best Streak</span>
+            <strong class="metric-value" id="home-best-streak">0 days</strong>
+          </div>
+        </div>
+
+        <!-- Mini 14-day Habit Strip -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Last 14 Days</h2>
+            <button type="button" class="link-btn" data-nav="stats">Full calendar →</button>
+          </div>
+          <div class="mini-heatmap" id="home-mini-heatmap" aria-label="Last 14 days activity"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: READ -->
+      <section class="view" id="view-read" aria-label="Read Quran">
+        <div class="reader-toolbar">
+          <button type="button" class="surah-selector-btn" id="reader-surah-btn">
+            <span id="reader-surah-title">1. Al-Fatihah</span>
+            <span class="chevron">▾</span>
+          </button>
+          <div class="mode-switch" role="group" aria-label="Reading mode">
+            <button type="button" class="mode-btn active" data-mode="focus" id="mode-focus-btn">Focus</button>
+            <button type="button" class="mode-btn" data-mode="scroll" id="mode-scroll-btn">Surah</button>
+          </div>
+        </div>
+
+        <!-- Session Goal Strip -->
+        <div class="session-progress-bar">
+          <div class="session-progress-meta">
+            <span id="session-progress-text">Today: 0 / 10 ayahs</span>
+            <span id="session-hasanat-text">+0 hasanat • 0m</span>
+          </div>
+          <div class="linear-track">
+            <div class="linear-fill" id="session-linear-fill"></div>
+          </div>
+        </div>
+
+        <!-- Quick Display Toggles -->
+        <div class="toggle-chips">
+          <button type="button" class="chip active" id="chip-translit" aria-pressed="true">Transliteration</button>
+          <button type="button" class="chip active" id="chip-translation" aria-pressed="true">Translation</button>
+          <button type="button" class="chip" id="chip-wbw" aria-pressed="false">Word-by-Word</button>
+          <button type="button" class="chip" id="chip-loop" aria-pressed="false">Loop Ayah</button>
+          <button type="button" class="chip active" id="chip-autonext" aria-pressed="true">Auto-Next</button>
+        </div>
+
+        <!-- Loading / Error Banner -->
+        <div class="status-banner hidden" id="reader-status"></div>
+
+        <!-- FOCUS MODE (Ayah-by-Ayah Card) -->
+        <div id="focus-reader-container">
+          <div class="bismillah-banner hidden" id="focus-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+          <article class="card ayah-focus-card" id="focus-card">
+            <div class="ayah-meta-row">
+              <span class="ayah-badge" id="focus-ayah-badge">1:1</span>
+              <span class="ayah-page-info" id="focus-ayah-page">Juz 1 • Page 1</span>
+              <button type="button" class="icon-btn small" id="focus-bookmark-btn" aria-label="Bookmark ayah" title="Bookmark">☆</button>
+              <button type="button" class="icon-btn small" id="focus-note-btn" aria-label="Add personal note" title="Personal note">📝</button>
+              <button type="button" class="icon-btn small" id="focus-play-btn" aria-label="Play ayah audio" title="Play audio">▶</button>
+            </div>
+
+            <p class="arabic-text" id="focus-arabic" dir="rtl" lang="ar">Loading...</p>
+            <div class="wbw-grid hidden" id="focus-wbw" dir="rtl"></div>
+            <p class="translit-text" id="focus-translit"></p>
+            <p class="translation-text" id="focus-translation"></p>
+            <div class="note-preview hidden" id="focus-note-preview"></div>
+          </article>
+
+          <div class="focus-controls">
+            <button type="button" class="btn btn-secondary" id="btn-prev-ayah">← Prev</button>
+            <button type="button" class="btn btn-primary btn-grow" id="btn-mark-next">
+              Mark Read &amp; Next →
+            </button>
+          </div>
+          <p class="gesture-hint">Swipe card left/right • Keys: ← / → / Space</p>
+        </div>
+
+        <!-- SCROLL MODE (Full Surah) -->
+        <div id="scroll-reader-container" class="hidden">
+          <div class="bismillah-banner hidden" id="scroll-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+          <div class="scroll-ayah-list" id="scroll-ayah-list"></div>
+        </div>
+
+        <!-- Sticky Audio Mini-Bar -->
+        <div class="audio-bar hidden" id="audio-bar">
+          <button type="button" class="icon-btn" id="audio-toggle-btn" aria-label="Play or pause">▶</button>
+          <div class="audio-info">
+            <span class="audio-title" id="audio-title">Al-Fatihah 1:1</span>
+            <span class="audio-reciter" id="audio-reciter-name">Mishary Alafasy</span>
+          </div>
+          <button type="button" class="icon-btn small" id="audio-stop-btn" aria-label="Stop audio">✕</button>
+        </div>
+      </section>
+
+      <!-- VIEW: SURAHS & SAVED -->
+      <section class="view" id="view-surahs" aria-label="Surah Browser">
+        <div class="segmented-bar">
+          <button type="button" class="seg-btn active" id="surahs-tab-all">All Surahs</button>
+          <button type="button" class="seg-btn" id="surahs-tab-saved">Saved &amp; Notes</button>
+        </div>
+
+        <div id="surahs-all-panel">
+          <div class="search-box">
+            <input type="search" id="surah-search" placeholder="Search 114 surahs by name or number..." autocomplete="off" />
+          </div>
+          <div class="surah-list" id="surah-list"></div>
+        </div>
+
+        <div id="surahs-saved-panel" class="hidden">
+          <div class="saved-list" id="saved-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: STATS -->
+      <section class="view" id="view-stats" aria-label="Habit Statistics">
+        <h1 class="section-heading">Your Habit Journey</h1>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Current Streak</span>
+            <strong class="metric-value" id="stats-streak">0 days</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Best Streak</span>
+            <strong class="metric-value" id="stats-best-streak">0 days</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Total Ayahs</span>
+            <strong class="metric-value" id="stats-total-ayahs">0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Total Hasanat</span>
+            <strong class="metric-value accent-gold" id="stats-hasanat">0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Reading Time</span>
+            <strong class="metric-value" id="stats-reading-time">0m</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Quran Progress</span>
+            <strong class="metric-value" id="stats-quran-pct">0.0%</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">12-Week Activity Heatmap</h2>
+            <span class="muted-note" id="heatmap-legend-text">Daily goal: 10</span>
+          </div>
+          <div class="heatmap-grid" id="stats-heatmap"></div>
+          <div class="heatmap-legend">
+            <span>Less</span>
+            <span class="hm-cell level-0"></span>
+            <span class="hm-cell level-1"></span>
+            <span class="hm-cell level-2"></span>
+            <span class="hm-cell level-3"></span>
+            <span class="hm-cell level-4"></span>
+            <span>Goal+</span>
+          </div>
+          <p class="muted-note freeze-note" id="stats-freeze-status">❄️ Weekly streak freeze enabled (1 missed day/week protected)</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Recent Daily Log</h2>
+          <div class="recent-log-list" id="recent-log-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: SETTINGS -->
+      <section class="view" id="view-settings" aria-label="Settings">
+        <h1 class="section-heading">Settings</h1>
+
+        <div class="card settings-group">
+          <h2 class="card-title">Habit Goal &amp; Profile</h2>
+          <label class="field">
+            <span>Your Name (optional)</span>
+            <input type="text" id="setting-name" placeholder="e.g. Ali" maxlength="40" />
+          </label>
+          <label class="field">
+            <span>Daily Goal (Ayahs per day)</span>
+            <div class="goal-input-row">
+              <input type="number" id="setting-goal" min="1" max="500" value="10" />
+              <div class="preset-row">
+                <button type="button" class="chip preset-goal" data-goal="5">5</button>
+                <button type="button" class="chip preset-goal" data-goal="10">10</button>
+                <button type="button" class="chip preset-goal" data-goal="20">20</button>
+                <button type="button" class="chip preset-goal" data-goal="50">50</button>
+              </div>
+            </div>
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Weekly Streak Freeze ❄️</strong>
+              <small class="muted-note">Protects your streak if you miss 1 day per week</small>
+            </span>
+            <input type="checkbox" id="setting-freeze" checked />
+          </label>
+        </div>
+
+        <div class="card settings-group">
+          <h2 class="card-title">Daily Reminder (Phone Calendar)</h2>
+          <p class="muted-note">Download a recurring daily calendar event — alerts natively on Android/iOS with zero server needed.</p>
+          <div class="reminder-row">
+            <input type="time" id="setting-reminder-time" value="07:30" aria-label="Reminder time" />
+            <button type="button" class="btn btn-primary btn-sm" id="btn-download-ics">Download .ics</button>
+          </div>
+        </div>
+
+        <div class="card settings-group">
+          <h2 class="card-title">Offline Mode</h2>
+          <p class="muted-note">Cache all 114 surahs (Arabic, transliteration &amp; your chosen translation) locally so you can read without internet (~2–3 MB).</p>
+          <div class="offline-progress hidden" id="offline-progress-wrap">
+            <div class="linear-track">
+              <div class="linear-fill" id="offline-progress-fill"></div>
+            </div>
+            <span class="muted-note" id="offline-status-text">Downloading...</span>
+          </div>
+          <div class="button-row">
+            <button type="button" class="btn btn-primary" id="btn-download-offline">Download All 114 Surahs</button>
+            <button type="button" class="btn btn-secondary" id="btn-clear-offline">Clear Cache</button>
+          </div>
+        </div>
+
+        <div class="card settings-group">
+          <h2 class="card-title">Quran Text &amp; Audio</h2>
+          <label class="field">
+            <span>Translation</span>
+            <select id="setting-translation">
+              <option value="en.sahih">English — Sahih International</option>
+              <option value="en.asad">English — Muhammad Asad</option>
+              <option value="en.yusufali">English — Abdullah Yusuf Ali</option>
+              <option value="en.pickthall">English — Pickthall</option>
+              <option value="bn.bengali">Bengali — Muhiuddin Khan</option>
+              <option value="ur.jalandhry">Urdu — Jalandhry</option>
+              <option value="id.indonesian">Indonesian — Bahasa Indonesia</option>
+              <option value="tr.diyanet">Turkish — Diyanet</option>
+              <option value="fr.hamidullah">French — Hamidullah</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Reciter</span>
+            <select id="setting-reciter">
+              <option value="ar.alafasy">Mishary Rashid Alafasy</option>
+              <option value="ar.husary">Mahmoud Khalil Al-Husary</option>
+              <option value="ar.abdulbasitmurattal">Abdul Basit (Murattal)</option>
+              <option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option>
+              <option value="ar.mahermuaiqly">Maher Al Muaiqly</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Arabic Font Size (<span id="arabic-size-val">30</span>px)</span>
+            <input type="range" id="setting-arabic-size" min="22" max="46" value="30" />
+          </label>
+          <label class="field">
+            <span>Translation &amp; Transliteration Size (<span id="text-size-val">15</span>px)</span>
+            <input type="range" id="setting-text-size" min="13" max="22" value="15" />
+          </label>
+        </div>
+
+        <div class="card settings-group">
+          <h2 class="card-title">Private Backup (Local Only)</h2>
+          <p class="muted-note">All your streaks, bookmarks, and notes live privately in this browser. Export a JSON backup anytime.</p>
+          <div class="button-row">
+            <button type="button" class="btn btn-secondary" id="btn-export">Export JSON</button>
+            <label class="btn btn-secondary file-btn">
+              Import JSON
+              <input type="file" id="input-import" accept="application/json" hidden />
+            </label>
+          </div>
+          <button type="button" class="btn btn-danger-ghost" id="btn-reset-data">Reset All Progress</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-item active" data-nav="home">
+        <span class="nav-icon" aria-hidden="true">⌂</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="read">
+        <span class="nav-icon" aria-hidden="true">📖</span>
+        <span>Read</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="surahs">
+        <span class="nav-icon" aria-hidden="true">☰</span>
+        <span>Surahs</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="stats">
+        <span class="nav-icon" aria-hidden="true">📊</span>
+        <span>Stats</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="settings">
+        <span class="nav-icon" aria-hidden="true">⚙</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Onboarding Modal -->
+  <div class="modal-backdrop hidden" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="modal-card">
+      <div class="modal-icon">🌙</div>
+      <h2 id="onboarding-title">Welcome to QuranForMe</h2>
+      <p class="muted-note">Start small, stay consistent. Set a gentle daily Quran goal you can keep every day.</p>
+      <label class="field">
+        <span>Your Name (optional)</span>
+        <input type="text" id="onboard-name" placeholder="e.g. Ali" maxlength="40" />
+      </label>
+      <label class="field">
+        <span>Daily Ayah Goal</span>
+        <div class="preset-row">
+          <button type="button" class="chip onboard-goal" data-goal="3">3 / day</button>
+          <button type="button" class="chip onboard-goal active" data-goal="10">10 / day</button>
+          <button type="button" class="chip onboard-goal" data-goal="20">20 / day</button>
+          <button type="button" class="chip onboard-goal" data-goal="50">50 / day</button>
+        </div>
+      </label>
+      <button type="button" class="btn btn-primary btn-block" id="btn-finish-onboard">Start My Habit</button>
+    </div>
+  </div>
+
+  <!-- Personal Note Modal -->
+  <div class="modal-backdrop hidden" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div class="modal-card">
+      <h2 id="note-modal-title">Reflection Note</h2>
+      <p class="muted-note" id="note-modal-ref">Surah 1:1</p>
+      <textarea id="note-textarea" rows="4" placeholder="Write a personal reflection or reminder for this ayah..."></textarea>
+      <div class="button-row">
+        <button type="button" class="btn btn-secondary" id="btn-note-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-note-save">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./habit.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

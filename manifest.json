@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "QuranForMe — Daily Quran Habit",
+  "short_name": "QuranForMe",
+  "description": "Private habit-building Quran reader with daily goals, streaks, word-by-word meanings, transliteration, English translation, offline mode, and audio recitation.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F3",
+  "theme_color": "#0F6B52",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
