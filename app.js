@@ -5,7 +5,7 @@
   const STORAGE_KEY = 'quranforme_state_v1';
   const LEGACY_STORAGE_KEY = 'quranly_web_state_v1';
   const SURAH_LIST_CACHE_KEY = 'quranforme_surah_list_v1';
-  const OFFLINE_CACHE_NAME = 'quranforme-v4';
+  const OFFLINE_CACHE_NAME = 'quranforme-v5';
   const API_BASE = 'https://api.alquran.cloud/v1';
   const QURAN_COM_API = 'https://api.quran.com/api/v4';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 58; // r=58 in index.html
@@ -27,6 +27,8 @@
 
   // Audio state
   const audio = new Audio();
+  audio.setAttribute('playsinline', '');
+  audio.preload = 'none';
   let playingIndex = -1;
   let isAudioPlaying = false;
 
@@ -49,10 +51,16 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-      return raw ? H.mergeWithDefaults(JSON.parse(raw)) : H.createDefaultState();
+      if (raw) return H.mergeWithDefaults(JSON.parse(raw));
     } catch {
-      return H.createDefaultState();
+      // fall through to default state
     }
+    const fresh = H.createDefaultState();
+    // Respect OS dark mode (iOS, macOS, Windows, Linux) on first launch
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      fresh.settings.theme = 'dark';
+    }
+    return fresh;
   }
 
   function saveState() {
@@ -73,8 +81,11 @@
   }
 
   function applyAppearance() {
+    const isDark = state.settings.theme === 'dark';
     document.documentElement.setAttribute('data-theme', state.settings.theme);
-    $('theme-icon').textContent = state.settings.theme === 'dark' ? '☀️' : '🌙';
+    $('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    const metaTheme = $('meta-theme-color');
+    if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0D1514' : '#FAF8F3');
     document.documentElement.style.setProperty('--arabic-size', `${state.settings.arabicSize}px`);
     document.documentElement.style.setProperty('--text-size', `${state.settings.textSize}px`);
   }
@@ -1069,9 +1080,14 @@
     }, { passive: true });
   }
 
-  // Desktop keyboard shortcuts in Read view
+  // Desktop keyboard shortcuts in Read view & modal Escape
   function bindKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('note-modal').classList.contains('hidden')) {
+        $('note-modal').classList.add('hidden');
+        noteTarget = null;
+        return;
+      }
       if (activeView !== 'read') return;
       if (!$('note-modal').classList.contains('hidden')) return;
       const tag = document.activeElement?.tagName;
@@ -1390,6 +1406,17 @@
       $('btn-install-settings').classList.add('hidden');
       showToast('QuranForMe installed!');
     });
+
+    // iOS / iPadOS Safari has no beforeinstallprompt — show Add to Home Screen guide when not installed
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isIOS && !isStandalone) {
+      $('install-app-title').textContent = 'Install on iPhone / iPad';
+      $('install-app-desc').textContent = 'In Safari, tap Share (↑) → Add to Home Screen for fullscreen offline mode.';
+      $('btn-install-app').classList.add('hidden');
+      $('install-app-card').classList.remove('hidden');
+    }
 
     document.addEventListener('visibilitychange', syncWakeLock);
     bindSwipeGestures();

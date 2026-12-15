@@ -24,12 +24,15 @@ A private, zero-build, installable Quran habit PWA hosted on GitHub Pages: **htt
 - **Appearance:** Calm emerald/cream light mode and deep slate dark mode, plus independent sliders for Arabic (22–46px) and translation/transliteration (13–22px) font sizes.
 - **Offline Mode:** One-tap **Download All 114 Surahs** in Settings caches text, transliteration, and your chosen translation locally (`CacheStorage`), with offline app launch fallback.
 - **Daily Calendar Reminder:** Export a recurring daily `.ics` event from Settings for native Android/iOS calendar notifications without any backend.
-- **Installable Android PWA:** Includes 192px, 512px, and maskable PNG icons, one-tap in-app **Install App** prompt, and Android launcher shortcuts (**Start Reading**, **Habit Stats**).
+- **Cross-Platform Installable PWA:** Works on **Android, iOS/iPadOS, Windows, macOS, and Linux** — includes 192px, 512px, and maskable PNG icons, one-tap install prompt (and iOS Safari Add-to-Home guide), automatic OS dark-mode detection, iOS safe-area insets, responsive desktop layout, and launcher shortcuts (**Start Reading**, **Habit Stats**).
 - **100% Private & Local:** No accounts or servers — all data stays in your browser with validated **JSON Export/Import** backup and a strict Content Security Policy.
 
-## Install on Android
-1. **Instant PWA Install (Recommended):** Open **https://alvi2k.github.io/quranforme/** in Chrome on Android and tap **Install App** on the Home screen (or **⋮ → Install app**).
-2. **Standalone `.apk` via PWABuilder:** Paste `https://alvi2k.github.io/quranforme/` into [pwabuilder.com](https://www.pwabuilder.com/) → **Package for Stores → Android → Generate Package**.
+## Install on Any Device
+Open **https://alvi2k.github.io/quranforme/** on your device:
+- **Android (Chrome):** Tap **Install App** on the Home screen (or **⋮ → Install app**). For a standalone `.apk`, paste the URL into [pwabuilder.com](https://www.pwabuilder.com/) → **Package for Stores → Android**.
+- **iOS / iPadOS (Safari):** Tap **Share (↑) → Add to Home Screen → Add**.
+- **Windows / macOS / Linux (Chrome, Edge, Brave):** Tap **Install App** on the Home screen (or the install icon in the address bar) to add it to your Start Menu, Dock, or Applications launcher.
+- **macOS (Safari 17+):** **File → Add to Dock…**
 
 ## Run Tests Locally
 ```bash

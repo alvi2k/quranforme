@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.alquran.cloud https://api.quran.com; media-src 'self' https:; img-src 'self' data:; object-src 'none'; base-uri 'self';" />
-  <meta name="theme-color" content="#0F6B52" />
+  <meta name="theme-color" id="meta-theme-color" content="#FAF8F3" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="QuranForMe" />
   <title>QuranForMe — Daily Quran Habit</title>
   <link rel="manifest" href="./manifest.json" />
@@ -59,11 +59,11 @@
           </div>
         </div>
 
-        <!-- Install PWA Banner (shown when browser supports one-tap install) -->
+        <!-- Install PWA Banner (Android/Desktop prompt or iOS Add-to-Home tip) -->
         <div class="card nudge-card hidden" id="install-app-card">
           <div class="nudge-text">
-            <strong>Install QuranForMe on your phone</strong>
-            <p class="muted-note">Opens fullscreen like an Android app with offline support.</p>
+            <strong id="install-app-title">Install QuranForMe App</strong>
+            <p class="muted-note" id="install-app-desc">Works fullscreen like a native app with offline support on Android, iOS, Windows, macOS &amp; Linux.</p>
           </div>
           <div class="nudge-actions">
             <button type="button" class="btn btn-primary btn-sm" id="btn-install-app">Install App</button>
