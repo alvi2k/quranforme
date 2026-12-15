@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quranforme-v2';
+const CACHE_NAME = 'quranforme-v3';
 const STATIC_ASSETS = [
   './',
   './index.html',

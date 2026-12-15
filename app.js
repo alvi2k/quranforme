@@ -5,7 +5,7 @@
   const STORAGE_KEY = 'quranforme_state_v1';
   const LEGACY_STORAGE_KEY = 'quranly_web_state_v1';
   const SURAH_LIST_CACHE_KEY = 'quranforme_surah_list_v1';
-  const OFFLINE_CACHE_NAME = 'quranforme-v2';
+  const OFFLINE_CACHE_NAME = 'quranforme-v3';
   const API_BASE = 'https://api.alquran.cloud/v1';
   const QURAN_COM_API = 'https://api.quran.com/api/v4';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 58; // r=58 in index.html
@@ -482,11 +482,20 @@
         const tile = document.createElement('button');
         tile.type = 'button';
         tile.className = 'wbw-tile';
-        tile.innerHTML = `
-          <span class="wbw-ar" lang="ar">${w.arabic}</span>
-          <span class="wbw-tl">${w.translit}</span>
-          <span class="wbw-en">${w.translation}</span>
-        `;
+        const arSpan = document.createElement('span');
+        arSpan.className = 'wbw-ar';
+        arSpan.lang = 'ar';
+        arSpan.textContent = w.arabic;
+
+        const tlSpan = document.createElement('span');
+        tlSpan.className = 'wbw-tl';
+        tlSpan.textContent = w.translit;
+
+        const enSpan = document.createElement('span');
+        enSpan.className = 'wbw-en';
+        enSpan.textContent = w.translation;
+
+        tile.append(arSpan, tlSpan, enSpan);
         tile.addEventListener('click', () => {
           container.querySelectorAll('.wbw-tile.active').forEach((t) => t.classList.remove('active'));
           tile.classList.add('active');
@@ -517,8 +526,15 @@
 
       const metaRow = document.createElement('div');
       metaRow.className = 'ayah-meta-row';
-      metaRow.innerHTML = `<span class="ayah-badge">${ayahKey}</span>
-        <span class="ayah-page-info">Juz ${ayah.juz} • Page ${ayah.page}</span>`;
+      const badgeSpan = document.createElement('span');
+      badgeSpan.className = 'ayah-badge';
+      badgeSpan.textContent = ayahKey;
+
+      const pageSpan = document.createElement('span');
+      pageSpan.className = 'ayah-page-info';
+      pageSpan.textContent = `Juz ${ayah.juz} • Page ${ayah.page}`;
+
+      metaRow.append(badgeSpan, pageSpan);
 
       const bmBtn = document.createElement('button');
       bmBtn.type = 'button';
@@ -774,14 +790,27 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'surah-item';
-      btn.innerHTML = `
-        <span class="surah-num">${s.number}</span>
-        <div class="surah-meta">
-          <div class="surah-en">${s.englishName}</div>
-          <div class="surah-sub">${s.englishNameTranslation} • ${s.numberOfAyahs} ayahs</div>
-        </div>
-        <span class="surah-ar" dir="rtl" lang="ar">${s.name}</span>
-      `;
+      const numSpan = document.createElement('span');
+      numSpan.className = 'surah-num';
+      numSpan.textContent = s.number;
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'surah-meta';
+      const enDiv = document.createElement('div');
+      enDiv.className = 'surah-en';
+      enDiv.textContent = s.englishName;
+      const subDiv = document.createElement('div');
+      subDiv.className = 'surah-sub';
+      subDiv.textContent = `${s.englishNameTranslation} • ${s.numberOfAyahs} ayahs`;
+      metaDiv.append(enDiv, subDiv);
+
+      const arSpan = document.createElement('span');
+      arSpan.className = 'surah-ar';
+      arSpan.dir = 'rtl';
+      arSpan.lang = 'ar';
+      arSpan.textContent = s.name;
+
+      btn.append(numSpan, metaDiv, arSpan);
       btn.addEventListener('click', () => {
         stopAudio();
         state.position.surah = s.number;
@@ -819,7 +848,10 @@
 
       const head = document.createElement('div');
       head.className = 'saved-card-head';
-      head.innerHTML = `<span class="ayah-badge">${surahName} ${key} ${bm ? '★' : ''}</span>`;
+      const savedBadge = document.createElement('span');
+      savedBadge.className = 'ayah-badge';
+      savedBadge.textContent = `${surahName} ${key}${bm ? ' ★' : ''}`;
+      head.appendChild(savedBadge);
 
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
@@ -911,10 +943,14 @@
       row.className = 'log-row';
       const hit = entry.ayahs >= goal;
       const timePart = entry.seconds ? ` • ${H.formatDuration(entry.seconds)}` : '';
-      row.innerHTML = `
-        <span>${dateKey}</span>
-        <span class="${hit ? 'log-badge-hit' : ''}">${entry.ayahs} ayahs${timePart} • +${(entry.hasanat || 0).toLocaleString()} ${hit ? '✓' : ''}</span>
-      `;
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = dateKey;
+
+      const summarySpan = document.createElement('span');
+      if (hit) summarySpan.className = 'log-badge-hit';
+      summarySpan.textContent = `${entry.ayahs} ayahs${timePart} • +${(entry.hasanat || 0).toLocaleString()}${hit ? ' ✓' : ''}`;
+
+      row.append(dateSpan, summarySpan);
       logEl.appendChild(row);
     }
   }

@@ -378,21 +378,98 @@
     return Math.min(100, (count / TOTAL_QURAN_AYAHS) * 100);
   }
 
+  const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const AYAH_KEY_RE = /^\d{1,3}:\d{1,3}$/;
+
+  function sanitizeDailyLog(rawLog) {
+    const clean = {};
+    if (!rawLog || typeof rawLog !== 'object') return clean;
+    for (const [k, v] of Object.entries(rawLog)) {
+      if (!DATE_KEY_RE.test(k) || !v || typeof v !== 'object') continue;
+      const keys = Array.isArray(v.keys)
+        ? v.keys.filter((ak) => typeof ak === 'string' && AYAH_KEY_RE.test(ak))
+        : [];
+      clean[k] = {
+        ayahs: Math.max(0, Math.floor(Number(v.ayahs) || 0)),
+        hasanat: Math.max(0, Math.floor(Number(v.hasanat) || 0)),
+        seconds: Math.max(0, Math.floor(Number(v.seconds) || 0)),
+        keys,
+      };
+    }
+    return clean;
+  }
+
+  function sanitizeBookmarks(rawBookmarks) {
+    const clean = {};
+    if (!rawBookmarks || typeof rawBookmarks !== 'object') return clean;
+    for (const [k, v] of Object.entries(rawBookmarks)) {
+      if (!AYAH_KEY_RE.test(k) || !v || typeof v !== 'object') continue;
+      const [s, a] = k.split(':').map(Number);
+      clean[k] = {
+        surah: Math.max(1, Math.min(114, Math.floor(Number(v.surah) || s))),
+        ayah: Math.max(1, Math.floor(Number(v.ayah) || a)),
+        surahName: String(v.surahName || `Surah ${s}`).slice(0, 80),
+        arabic: String(v.arabic || '').slice(0, 2000),
+        translation: String(v.translation || '').slice(0, 2000),
+        createdAt: typeof v.createdAt === 'string' ? v.createdAt : '',
+      };
+    }
+    return clean;
+  }
+
+  function sanitizeNotes(rawNotes) {
+    const clean = {};
+    if (!rawNotes || typeof rawNotes !== 'object') return clean;
+    for (const [k, v] of Object.entries(rawNotes)) {
+      if (!AYAH_KEY_RE.test(k) || !v || typeof v !== 'object') continue;
+      const [s, a] = k.split(':').map(Number);
+      const text = String(v.text || '').trim().slice(0, 4000);
+      if (!text) continue;
+      clean[k] = {
+        surah: Math.max(1, Math.min(114, Math.floor(Number(v.surah) || s))),
+        ayah: Math.max(1, Math.floor(Number(v.ayah) || a)),
+        surahName: String(v.surahName || `Surah ${s}`).slice(0, 80),
+        text,
+        updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt : '',
+      };
+    }
+    return clean;
+  }
+
+  function sanitizeUniqueAyahs(rawUnique) {
+    const clean = {};
+    if (!rawUnique || typeof rawUnique !== 'object') return clean;
+    for (const k of Object.keys(rawUnique)) {
+      if (AYAH_KEY_RE.test(k)) clean[k] = 1;
+    }
+    return clean;
+  }
+
   function mergeWithDefaults(raw) {
     const base = createDefaultState();
     if (!raw || typeof raw !== 'object') return base;
     return {
       ...base,
-      ...raw,
+      onboarded: Boolean(raw.onboarded),
       version: 2,
-      profile: { ...base.profile, ...(raw.profile || {}) },
+      profile: {
+        name: String(raw.profile?.name || '').slice(0, 40),
+      },
       settings: { ...base.settings, ...(raw.settings || {}) },
-      position: { ...base.position, ...(raw.position || {}) },
-      stats: { ...base.stats, ...(raw.stats || {}) },
-      uniqueAyahs: raw.uniqueAyahs && typeof raw.uniqueAyahs === 'object' ? raw.uniqueAyahs : {},
-      bookmarks: raw.bookmarks && typeof raw.bookmarks === 'object' ? raw.bookmarks : {},
-      notes: raw.notes && typeof raw.notes === 'object' ? raw.notes : {},
-      dailyLog: raw.dailyLog && typeof raw.dailyLog === 'object' ? raw.dailyLog : {},
+      position: {
+        surah: Math.max(1, Math.min(114, Math.floor(Number(raw.position?.surah) || 1))),
+        ayah: Math.max(1, Math.floor(Number(raw.position?.ayah) || 1)),
+      },
+      stats: {
+        totalAyahs: Math.max(0, Math.floor(Number(raw.stats?.totalAyahs) || 0)),
+        totalHasanat: Math.max(0, Math.floor(Number(raw.stats?.totalHasanat) || 0)),
+        totalSeconds: Math.max(0, Math.floor(Number(raw.stats?.totalSeconds) || 0)),
+      },
+      nudgeDismissedStreak: Math.max(0, Math.floor(Number(raw.nudgeDismissedStreak) || 0)),
+      uniqueAyahs: sanitizeUniqueAyahs(raw.uniqueAyahs),
+      bookmarks: sanitizeBookmarks(raw.bookmarks),
+      notes: sanitizeNotes(raw.notes),
+      dailyLog: sanitizeDailyLog(raw.dailyLog),
     };
   }
 

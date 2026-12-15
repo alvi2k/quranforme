@@ -96,17 +96,28 @@ assert.ok(ics.includes('BEGIN:VCALENDAR'));
 assert.ok(ics.includes('RRULE:FREQ=DAILY'));
 assert.ok(ics.includes('T073000'));
 
-// 8. Backup validation
+// 8. Backup validation & sanitization (drops malformed/XSS keys)
 assert.throws(() => habit.validateBackup('not-json'), /Invalid JSON/);
 assert.throws(() => habit.validateBackup('{}'), /missing required/);
 const restored = habit.validateBackup(JSON.stringify(state));
 assert.equal(restored.stats.totalAyahs, 2);
 
-// 9. Verify every DOM ID referenced by app.js exists in index.html
+const crafted = habit.validateBackup(JSON.stringify({
+  dailyLog: { '<img src=x>': { ayahs: 9 }, '2026-12-15': { ayahs: 5, hasanat: 50, keys: ['1:1', '<bad>'] } },
+  bookmarks: { '<svg onload=1>': { surah: 1, ayah: 1, surahName: 'X' }, '1:1': { surah: 1, ayah: 1, surahName: 'Al-Fatihah' } },
+  notes: { 'bad-key': { text: 'drop' } },
+}));
+assert.deepEqual(Object.keys(crafted.dailyLog), ['2026-12-15']);
+assert.deepEqual(crafted.dailyLog['2026-12-15'].keys, ['1:1']);
+assert.deepEqual(Object.keys(crafted.bookmarks), ['1:1']);
+assert.deepEqual(Object.keys(crafted.notes), []);
+
+// 9. Verify every DOM ID referenced by app.js exists in index.html & no dynamic innerHTML interpolations remain
 const html = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const appJs = fs.readFileSync(new URL('./app.js', import.meta.url), 'utf8');
 const referencedIds = [...new Set([...appJs.matchAll(/\$\('([^']+)'\)/g)].map((m) => m[1]))];
 const missingIds = referencedIds.filter((id) => !html.includes(`id="${id}"`));
 assert.deepEqual(missingIds, [], `Missing DOM IDs in index.html: ${missingIds.join(', ')}`);
+assert.equal(/\.innerHTML\s*=\s*`/.test(appJs), false, 'app.js must not use template-literal innerHTML');
 
-console.log(`All habit.js tests + ${referencedIds.length} DOM ID checks passed!`);
+console.log(`All habit.js tests + ${referencedIds.length} DOM ID checks + XSS regression checks passed!`);
