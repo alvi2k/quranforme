@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.alquran.cloud https://api.quran.com; media-src 'self' https:; img-src 'self' data:; object-src 'none'; base-uri 'self';" />
   <meta name="theme-color" content="#0F6B52" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="QuranForMe" />
   <title>QuranForMe — Daily Quran Habit</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -53,6 +56,18 @@
           <div class="nudge-actions">
             <button type="button" class="btn btn-primary btn-sm" id="btn-accept-nudge">Accept</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-nudge">Later</button>
+          </div>
+        </div>
+
+        <!-- Install PWA Banner (shown when browser supports one-tap install) -->
+        <div class="card nudge-card hidden" id="install-app-card">
+          <div class="nudge-text">
+            <strong>Install QuranForMe on your phone</strong>
+            <p class="muted-note">Opens fullscreen like an Android app with offline support.</p>
+          </div>
+          <div class="nudge-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-install-app">Install App</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-install">Not now</button>
           </div>
         </div>
 
@@ -316,6 +331,7 @@
             <button type="button" class="btn btn-primary" id="btn-download-offline">Download All 114 Surahs</button>
             <button type="button" class="btn btn-secondary" id="btn-clear-offline">Clear Cache</button>
           </div>
+          <button type="button" class="btn btn-secondary hidden" id="btn-install-settings">Install QuranForMe App</button>
         </div>
 
         <div class="card settings-group">

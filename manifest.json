@@ -3,18 +3,56 @@
   "name": "QuranForMe — Daily Quran Habit",
   "short_name": "QuranForMe",
   "description": "Private habit-building Quran reader with daily goals, streaks, word-by-word meanings, transliteration, English translation, offline mode, and audio recitation.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#FAF8F3",
   "theme_color": "#0F6B52",
+  "categories": ["books", "lifestyle"],
   "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start Reading",
+      "short_name": "Read",
+      "description": "Continue today's Quran reading session",
+      "url": "./?view=read",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Habit Stats",
+      "short_name": "Stats",
+      "description": "View your streak and 12-week heatmap",
+      "url": "./?view=stats",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

@@ -5,7 +5,7 @@
   const STORAGE_KEY = 'quranforme_state_v1';
   const LEGACY_STORAGE_KEY = 'quranly_web_state_v1';
   const SURAH_LIST_CACHE_KEY = 'quranforme_surah_list_v1';
-  const OFFLINE_CACHE_NAME = 'quranforme-v3';
+  const OFFLINE_CACHE_NAME = 'quranforme-v4';
   const API_BASE = 'https://api.alquran.cloud/v1';
   const QURAN_COM_API = 'https://api.quran.com/api/v4';
   const RING_CIRCUMFERENCE = 2 * Math.PI * 58; // r=58 in index.html
@@ -40,6 +40,9 @@
 
   // Note modal target
   let noteTarget = null;
+
+  // PWA install prompt
+  let deferredInstallPrompt = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -1356,6 +1359,38 @@
       renderHome();
     });
 
+    // Install PWA buttons
+    async function triggerInstallPrompt() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $('install-app-card').classList.add('hidden');
+      $('btn-install-settings').classList.add('hidden');
+      if (outcome === 'accepted') {
+        showToast('Installing QuranForMe...');
+      }
+    }
+    $('btn-install-app').addEventListener('click', triggerInstallPrompt);
+    $('btn-install-settings').addEventListener('click', triggerInstallPrompt);
+    $('btn-dismiss-install').addEventListener('click', () => {
+      $('install-app-card').classList.add('hidden');
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $('install-app-card').classList.remove('hidden');
+      $('btn-install-settings').classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      $('install-app-card').classList.add('hidden');
+      $('btn-install-settings').classList.add('hidden');
+      showToast('QuranForMe installed!');
+    });
+
     document.addEventListener('visibilitychange', syncWakeLock);
     bindSwipeGestures();
     bindKeyboardShortcuts();
@@ -1367,6 +1402,13 @@
     startReadingTimer();
     renderHome();
     loadSurahList();
+
+    // Support Android PWA launcher shortcuts (?view=read or ?view=stats)
+    const params = new URLSearchParams(window.location.search);
+    const initialView = params.get('view');
+    if (initialView && ['home', 'read', 'surahs', 'stats', 'settings'].includes(initialView)) {
+      switchView(initialView);
+    }
 
     if (!state.onboarded) {
       $('onboarding-modal').classList.remove('hidden');

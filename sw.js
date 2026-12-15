@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quranforme-v3';
+const CACHE_NAME = 'quranforme-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,9 @@ const STATIC_ASSETS = [
   './app.js',
   './manifest.json',
   './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -30,6 +33,14 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Offline navigation fallback (supports launcher shortcuts like ./?view=read)
+  if (request.mode === 'navigate' && url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(request).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
 
   // Cache-first for Quran text & word-by-word APIs (so offline downloads work instantly)
   if (url.hostname.includes('alquran.cloud') || url.hostname.includes('api.quran.com')) {
