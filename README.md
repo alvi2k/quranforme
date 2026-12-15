@@ -1,35 +1,35 @@
 # QuranForMe
 
-A private, zero-build, installable PWA for building a daily Quran reading habit — hosted free on **GitHub Pages** and installable as an **Android app**.
+A private, zero-build, installable Quran habit PWA hosted on GitHub Pages: **https://alvi2k.github.io/quranforme/**
 
 ## Features
-- **Habit Engine**: Custom daily ayah goal, progress ring, current & best streak, **weekly Streak Freeze (❄️ 1 missed day/week)**, smart goal bump nudge on 7+ day streaks, active reading timer, 12-week heatmap, and automatic *hasanat* estimation (10 per Arabic letter).
-- **Focus & Surah Reading Modes**: Ayah-by-ayah focus cards with **swipe left/right**, keyboard shortcuts (`←` / `→` / `Space`), Screen Wake Lock, plus full Surah scroll view.
-- **Arabic + Transliteration + Translation + Word-by-Word**: Uthmani Arabic, English phonetic transliteration, 9 selectable translations, and toggleable interactive **Word-by-Word** meaning tiles.
-- **Bookmarks & Reflection Notes**: Save favorite ayahs and personal notes under `Surahs → Saved & Notes`.
-- **True Offline Mode**: One-tap **Download All 114 Surahs** in Settings (~2–3 MB cached locally).
-- **Daily Reminder**: One-tap `.ics` recurring calendar reminder (works natively with Android/Google Calendar, zero server).
-- **Audio Recitation**: Per-ayah audio with 5 reciters, loop ayah, and auto-next.
 
-## 1. Host Free on GitHub Pages
-1. Create a GitHub repo named `quranforme`.
-2. Push the files in this folder to the `main` branch.
-3. On GitHub, go to **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save**.
-4. Your live HTTPS URL will be `https://<your-username>.github.io/quranforme/`.
+### Habit & Progress Tracking
+- **Daily Ayah Goal & Progress Ring:** Set a custom daily target (1–500 ayahs, with quick presets for 5, 10, 20, 50) and track completion in real time.
+- **Streaks & Weekly Streak Freeze (❄️):** Tracks current streak, best streak, and total goal days in your local timezone, with an optional weekly freeze that protects 1 missed day per calendar week.
+- **Smart Goal Nudge:** Suggests bumping your daily goal slightly once you reach a 7+ day streak.
+- **12-Week Activity Heatmap & Daily Log:** 14-day quick strip on Home plus an 84-day heatmap, recent daily breakdown, and overall Quran completion percentage (out of 6,236 ayahs).
+- **Hasanat & Reading Timer:** Estimates *hasanat* automatically (10 per Arabic letter, excluding diacritics) and logs active reading time per day and all-time.
 
-## 2. Deploy as an Android App
-Because QuranForMe is a full PWA (`manifest.json` + `sw.js`), you have two easy paths:
+### Reading & Learning
+- **Two Reading Modes:**
+  - **Focus Mode:** Ayah-by-ayah cards with **swipe left/right** on touchscreens, keyboard shortcuts (`←`, `→`, `Space`), and Screen Wake Lock while reading.
+  - **Surah Scroll Mode:** Full-surah scrollable view with per-ayah read markers and audio controls.
+- **Arabic, Transliteration & Translations:** Uthmani Arabic script, toggleable English phonetic transliteration, and 9 selectable translations (English — Sahih International, Asad, Yusuf Ali, Pickthall; Bengali; Urdu; Indonesian; Turkish; French).
+- **Interactive Word-by-Word Breakdown:** Toggleable word tiles showing each Arabic word, its transliteration, and its English meaning.
+- **Audio Recitation:** Per-ayah playback with 5 reciters (Alafasy, Al-Husary, Abdul Basit Murattal, Al-Minshawi, Maher Al Muaiqly), **Loop Ayah**, **Auto-Next**, and a floating audio bar.
+- **114-Surah Search, Bookmarks & Notes:** Search all 114 surahs by name, meaning, or number; bookmark ayahs (`★`) and attach personal reflection notes (`📝`) accessible under **Surahs → Saved & Notes**.
 
-### Option A: Instant PWA Install (Recommended for private use — 30 seconds)
-1. Open your GitHub Pages URL in **Chrome on Android**.
-2. Tap the **⋮ menu → Add to Home screen → Install**.
-3. It installs as a fullscreen standalone Android app with its own launcher icon and offline support — and updates automatically whenever you push to GitHub.
+### Customization, Privacy & PWA
+- **Appearance:** Calm emerald/cream light mode and deep slate dark mode, plus independent sliders for Arabic (22–46px) and translation/transliteration (13–22px) font sizes.
+- **Offline Mode:** One-tap **Download All 114 Surahs** in Settings caches text, transliteration, and your chosen translation locally (`CacheStorage`), with offline app launch fallback.
+- **Daily Calendar Reminder:** Export a recurring daily `.ics` event from Settings for native Android/iOS calendar notifications without any backend.
+- **Installable Android PWA:** Includes 192px, 512px, and maskable PNG icons, one-tap in-app **Install App** prompt, and Android launcher shortcuts (**Start Reading**, **Habit Stats**).
+- **100% Private & Local:** No accounts or servers — all data stays in your browser with validated **JSON Export/Import** backup and a strict Content Security Policy.
 
-### Option B: Real `.apk` File (Trusted Web Activity via PWABuilder — 5 minutes)
-1. Go to [pwabuilder.com](https://www.pwabuilder.com/) and paste your live GitHub Pages URL.
-2. Click **Package for Stores → Android → Generate Package**.
-3. Download the zip, copy the `.apk` to your Android phone, and install it (enable *Install unknown apps* if prompted).
-4. Optional: To hide the browser URL bar inside the `.apk`, add the `assetlinks.json` file PWABuilder gives you to `.well-known/assetlinks.json` in your GitHub repo.
+## Install on Android
+1. **Instant PWA Install (Recommended):** Open **https://alvi2k.github.io/quranforme/** in Chrome on Android and tap **Install App** on the Home screen (or **⋮ → Install app**).
+2. **Standalone `.apk` via PWABuilder:** Paste `https://alvi2k.github.io/quranforme/` into [pwabuilder.com](https://www.pwabuilder.com/) → **Package for Stores → Android → Generate Package**.
 
 ## Run Tests Locally
 ```bash
